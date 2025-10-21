@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor de Medidas Imperiais</title>
+    <style>
+        :root {
+            --primary: #7209b7;
+            --secondary: #3a0ca3;
+            --accent: #4361ee;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --radius: 12px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .converter-card {
+            background-color: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        
+        .converter-header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .converter-body {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .converter-body {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        input:focus, select:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(114, 9, 183, 0.2);
+        }
+        
+        .conversion-arrow {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            color: var(--primary);
+            margin: 20px 0;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--secondary);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: #e9ecef;
+            color: var(--dark);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #dee2e6;
+            transform: translateY(-2px);
+        }
+        
+        .results {
+            background-color: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+        
+        .result-title {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            text-align: center;
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 10px;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .result-label {
+            font-weight: 600;
+        }
+        
+        .result-value {
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .highlight {
+            background-color: var(--primary);
+            color: white;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+        
+        .history {
+            margin-top: 30px;
+            background-color: white;
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+        
+        .history h2 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .comparison {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .comparison-item {
+            flex: 1;
+            padding: 15px;
+        }
+        
+        .comparison-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+        
+        .comparison-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        
+        .category-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 5px;
+        }
+        
+        .category-tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .category-tab.active {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .unit-group {
+            display: none;
+        }
+        
+        .unit-group.active {
+            display: block;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            color: white;
+            opacity: 0.8;
+            font-size: 0.9rem;
+        }
+        
+        .quick-conversions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .quick-item {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .quick-item:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        
+        .quick-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 5px 0;
+        }
+        
+        .quick-label {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+        
+        .formula-display {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            border-left: 4px solid var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Conversor de Medidas Imperiais</h1>
+            <p class="subtitle">Converta facilmente entre sistemas imperial e métrico</p>
+        </header>
+        
+        <div class="converter-card">
+            <div class="converter-header">
+                <h2>Conversor</h2>
+            </div>
+            <div class="converter-body">
+                <div class="inputs">
+                    <div class="category-tabs">
+                        <div class="category-tab active" data-category="comprimento">Comprimento</div>
+                        <div class="category-tab" data-category="peso">Peso</div>
+                        <div class="category-tab" data-category="temperatura">Temperatura</div>
+                        <div class="category-tab" data-category="volume">Volume</div>
+                    </div>
+                    
+                    <!-- Grupo Comprimento -->
+                    <div class="unit-group active" id="comprimento-group">
+                        <div class="input-group">
+                            <label for="comprimento-valor">Valor</label>
+                            <input type="number" id="comprimento-valor" placeholder="Digite o valor" step="0.01">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="comprimento-de">De</label>
+                            <select id="comprimento-de">
+                                <option value="polegadas">Polegadas (in)</option>
+                                <option value="pes">Pés (ft)</option>
+                                <option value="jardas">Jardas (yd)</option>
+                                <option value="milhas">Milhas (mi)</option>
+                                <option value="milimetros">Milímetros (mm)</option>
+                                <option value="centimetros">Centímetros (cm)</option>
+                                <option value="metros">Metros (m)</option>
+                                <option value="quilometros">Quilômetros (km)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="conversion-arrow">↓</div>
+                        
+                        <div class="input-group">
+                            <label for="comprimento-para">Para</label>
+                            <select id="comprimento-para">
+                                <option value="milimetros">Milímetros (mm)</option>
+                                <option value="centimetros">Centímetros (cm)</option>
+                                <option value="metros">Metros (m)</option>
+                                <option value="quilometros">Quilômetros (km)</option>
+                                <option value="polegadas">Polegadas (in)</option>
+                                <option value="pes">Pés (ft)</option>
+                                <option value="jardas">Jardas (yd)</option>
+                                <option value="milhas">Milhas (mi)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Grupo Peso -->
+                    <div class="unit-group" id="peso-group">
+                        <div class="input-group">
+                            <label for="peso-valor">Valor</label>
+                            <input type="number" id="peso-valor" placeholder="Digite o valor" step="0.01">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="peso-de">De</label>
+                            <select id="peso-de">
+                                <option value="oncas">Onças (oz)</option>
+                                <option value="libras">Libras (lb)</option>
+                                <option value="gramas">Gramas (g)</option>
+                                <option value="quilogramas">Quilogramas (kg)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="conversion-arrow">↓</div>
+                        
+                        <div class="input-group">
+                            <label for="peso-para">Para</label>
+                            <select id="peso-para">
+                                <option value="gramas">Gramas (g)</option>
+                                <option value="quilogramas">Quilogramas (kg)</option>
+                                <option value="oncas">Onças (oz)</option>
+                                <option value="libras">Libras (lb)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Grupo Temperatura -->
+                    <div class="unit-group" id="temperatura-group">
+                        <div class="input-group">
+                            <label for="temperatura-valor">Valor</label>
+                            <input type="number" id="temperatura-valor" placeholder="Digite o valor" step="0.1">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="temperatura-de">De</label>
+                            <select id="temperatura-de">
+                                <option value="celsius">Celsius (°C)</option>
+                                <option value="fahrenheit">Fahrenheit (°F)</option>
+                                <option value="kelvin">Kelvin (K)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="conversion-arrow">↓</div>
+                        
+                        <div class="input-group">
+                            <label for="temperatura-para">Para</label>
+                            <select id="temperatura-para">
+                                <option value="fahrenheit">Fahrenheit (°F)</option>
+                                <option value="celsius">Celsius (°C)</option>
+                                <option value="kelvin">Kelvin (K)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Grupo Volume -->
+                    <div class="unit-group" id="volume-group">
+                        <div class="input-group">
+                            <label for="volume-valor">Valor</label>
+                            <input type="number" id="volume-valor" placeholder="Digite o valor" step="0.01">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label for="volume-de">De</label>
+                            <select id="volume-de">
+                                <option value="oncas_fluidas">Onças Fluidas (fl oz)</option>
+                                <option value="pints">Pints (pt)</option>
+                                <option value="quarts">Quarts (qt)</option>
+                                <option value="galoes">Galões (gal)</option>
+                                <option value="mililitros">Mililitros (ml)</option>
+                                <option value="litros">Litros (l)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="conversion-arrow">↓</div>
+                        
+                        <div class="input-group">
+                            <label for="volume-para">Para</label>
+                            <select id="volume-para">
+                                <option value="mililitros">Mililitros (ml)</option>
+                                <option value="litros">Litros (l)</option>
+                                <option value="oncas_fluidas">Onças Fluidas (fl oz)</option>
+                                <option value="pints">Pints (pt)</option>
+                                <option value="quarts">Quarts (qt)</option>
+                                <option value="galoes">Galões (gal)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="buttons">
+                        <button class="btn-primary" id="converter">Converter</button>
+                        <button class="btn-secondary" id="inverter">Inverter</button>
+                        <button class="btn-secondary" id="limpar">Limpar</button>
+                    </div>
+                </div>
+                
+                <div class="results">
+                    <h3 class="result-title">Resultado da Conversão</h3>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Valor Original:</span>
+                        <span class="result-value" id="valor-original">0</span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span class="result-label">Valor Convertido:</span>
+                        <span class="result-value" id="valor-convertido">0</span>
+                    </div>
+                    
+                    <div class="formula-display" id="formula">
+                        Fórmula será exibida aqui
+                    </div>
+                    
+                    <div class="highlight" id="resultado-destaque">
+                        Preencha os campos para converter
+                    </div>
+                    
+                    <div class="comparison">
+                        <div class="comparison-item">
+                            <div class="comparison-value" id="valor-de">0</div>
+                            <div class="comparison-label" id="unidade-de">Unidade</div>
+                        </div>
+                        <div class="comparison-item">
+                            <div class="comparison-value" id="valor-para">0</div>
+                            <div class="comparison-label" id="unidade-para">Unidade</div>
+                        </div>
+                    </div>
+                    
+                    <div class="quick-conversions" id="quick-conversions">
+                        <!-- Conversões rápidas serão inseridas aqui -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="history">
+            <h2>Histórico de Conversões</h2>
+            <div class="history-list" id="history-list">
+                <!-- Histórico será preenchido aqui -->
+            </div>
+        </div>
+        
+        <footer>
+            <p>Conversor de Medidas Imperiais &copy; 2023 - Desenvolvido com HTML, CSS e JavaScript</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos do DOM
+            const categoryTabs = document.querySelectorAll('.category-tab');
+            const unitGroups = document.querySelectorAll('.unit-group');
+            const converterBtn = document.getElementById('converter');
+            const inverterBtn = document.getElementById('inverter');
+            const limparBtn = document.getElementById('limpar');
+            
+            // Elementos de resultado
+            const valorOriginal = document.getElementById('valor-original');
+            const valorConvertido = document.getElementById('valor-convertido');
+            const resultadoDestaque = document.getElementById('resultado-destaque');
+            const formulaDisplay = document.getElementById('formula');
+            const valorDe = document.getElementById('valor-de');
+            const unidadeDe = document.getElementById('unidade-de');
+            const valorPara = document.getElementById('valor-para');
+            const unidadePara = document.getElementById('unidade-para');
+            const quickConversions = document.getElementById('quick-conversions');
+            const historyList = document.getElementById('history-list');
+            
+            // Histórico
+            let conversionHistory = [];
+            
+            // Tabelas de conversão
+            const conversionFactors = {
+                comprimento: {
+                    polegadas: { factor: 1, system: 'imperial' },
+                    pes: { factor: 12, system: 'imperial' }, // 1 pé = 12 polegadas
+                    jardas: { factor: 36, system: 'imperial' }, // 1 jarda = 36 polegadas
+                    milhas: { factor: 63360, system: 'imperial' }, // 1 milha = 63360 polegadas
+                    milimetros: { factor: 25.4, system: 'metric' }, // 1 polegada = 25.4 mm
+                    centimetros: { factor: 2.54, system: 'metric' }, // 1 polegada = 2.54 cm
+                    metros: { factor: 0.0254, system: 'metric' }, // 1 polegada = 0.0254 m
+                    quilometros: { factor: 0.0000254, system: 'metric' } // 1 polegada = 0.0000254 km
+                },
+                peso: {
+                    oncas: { factor: 1, system: 'imperial' },
+                    libras: { factor: 16, system: 'imperial' }, // 1 libra = 16 onças
+                    gramas: { factor: 28.3495, system: 'metric' }, // 1 onça = 28.3495 g
+                    quilogramas: { factor: 0.0283495, system: 'metric' } // 1 onça = 0.0283495 kg
+                },
+                volume: {
+                    oncas_fluidas: { factor: 1, system: 'imperial' },
+                    pints: { factor: 16, system: 'imperial' }, // 1 pint = 16 onças fluidas
+                    quarts: { factor: 32, system: 'imperial' }, // 1 quart = 32 onças fluidas
+                    galoes: { factor: 128, system: 'imperial' }, // 1 galão = 128 onças fluidas
+                    mililitros: { factor: 29.5735, system: 'metric' }, // 1 onça fluida = 29.5735 ml
+                    litros: { factor: 0.0295735, system: 'metric' } // 1 onça fluida = 0.0295735 l
+                }
+            };
+            
+            // Nomes amigáveis das unidades
+            const unitNames = {
+                polegadas: 'Polegadas',
+                pes: 'Pés',
+                jardas: 'Jardas',
+                milhas: 'Milhas',
+                milimetros: 'Milímetros',
+                centimetros: 'Centímetros',
+                metros: 'Metros',
+                quilometros: 'Quilômetros',
+                oncas: 'Onças',
+                libras: 'Libras',
+                gramas: 'Gramas',
+                quilogramas: 'Quilogramas',
+                oncas_fluidas: 'Onças Fluidas',
+                pints: 'Pints',
+                quarts: 'Quarts',
+                galoes: 'Galões',
+                mililitros: 'Mililitros',
+                litros: 'Litros',
+                celsius: 'Celsius',
+                fahrenheit: 'Fahrenheit',
+                kelvin: 'Kelvin'
+            };
+            
+            // Event Listeners
+            categoryTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const category = this.getAttribute('data-category');
+                    
+                    // Ativar aba
+                    categoryTabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Mostrar grupo correspondente
+                    unitGroups.forEach(group => group.classList.remove('active'));
+                    document.getElementById(`${category}-group`).classList.add('active');
+                    
+                    // Atualizar conversões rápidas
+                    updateQuickConversions(category);
+                });
+            });
+            
+            converterBtn.addEventListener('click', converter);
+            inverterBtn.addEventListener('click', inverterUnidades);
+            limparBtn.addEventListener('click', limparCampos);
+            
+            // Inicializar conversões rápidas
+            updateQuickConversions('comprimento');
+            
+            // Função principal de conversão
+            function converter() {
+                const activeCategory = document.querySelector('.category-tab.active').getAttribute('data-category');
+                const valorInput = document.getElementById(`${activeCategory}-valor`);
+                const deSelect = document.getElementById(`${activeCategory}-de`);
+                const paraSelect = document.getElementById(`${activeCategory}-para`);
+                
+                const valor = parseFloat(valorInput.value);
+                const deUnidade = deSelect.value;
+                const paraUnidade = paraSelect.value;
+                
+                // Validar entrada
+                if (isNaN(valor)) {
+                    resultadoDestaque.textContent = 'Por favor, insira um valor válido';
+                    resultadoDestaque.style.backgroundColor = 'var(--warning)';
+                    return;
+                }
+                
+                let resultado;
+                let formula = '';
+                
+                // Converter temperatura (caso especial)
+                if (activeCategory === 'temperatura') {
+                    resultado = converterTemperatura(valor, deUnidade, paraUnidade);
+                    formula = getTemperatureFormula(valor, deUnidade, paraUnidade, resultado);
+                } else {
+                    // Converter outras unidades
+                    resultado = converterUnidade(valor, deUnidade, paraUnidade, activeCategory);
+                    formula = getConversionFormula(valor, deUnidade, paraUnidade, resultado, activeCategory);
+                }
+                
+                // Atualizar resultados
+                valorOriginal.textContent = `${valor} ${unitNames[deUnidade]}`;
+                valorConvertido.textContent = `${resultado.toFixed(4)} ${unitNames[paraUnidade]}`;
+                
+                valorDe.textContent = valor;
+                unidadeDe.textContent = unitNames[deUnidade];
+                valorPara.textContent = resultado.toFixed(4);
+                unidadePara.textContent = unitNames[paraUnidade];
+                
+                formulaDisplay.textContent = formula;
+                
+                resultadoDestaque.textContent = `${valor} ${unitNames[deUnidade]} = ${resultado.toFixed(4)} ${unitNames[paraUnidade]}`;
+                resultadoDestaque.style.backgroundColor = 'var(--primary)';
+                
+                // Adicionar ao histórico
+                addToHistory(valor, deUnidade, resultado, paraUnidade, activeCategory);
+                
+                // Atualizar conversões rápidas
+                updateQuickConversions(activeCategory, deUnidade);
+            }
+            
+            // Função para converter unidades regulares
+            function converterUnidade(valor, deUnidade, paraUnidade, categoria) {
+                // Primeiro converter para a unidade base (polegadas, onças, onças_fluidas)
+                const deFactor = conversionFactors[categoria][deUnidade].factor;
+                const valorBase = valor * deFactor;
+                
+                // Depois converter da unidade base para a unidade de destino
+                const paraFactor = conversionFactors[categoria][paraUnidade].factor;
+                return valorBase / paraFactor;
+            }
+            
+            // Função para converter temperatura
+            function converterTemperatura(valor, deUnidade, paraUnidade) {
+                // Primeiro converter para Celsius
+                let celsius;
+                
+                if (deUnidade === 'celsius') {
+                    celsius = valor;
+                } else if (deUnidade === 'fahrenheit') {
+                    celsius = (valor - 32) * 5/9;
+                } else if (deUnidade === 'kelvin') {
+                    celsius = valor - 273.15;
+                }
+                
+                // Depois converter de Celsius para a unidade de destino
+                if (paraUnidade === 'celsius') {
+                    return celsius;
+                } else if (paraUnidade === 'fahrenheit') {
+                    return (celsius * 9/5) + 32;
+                } else if (paraUnidade === 'kelvin') {
+                    return celsius + 273.15;
+                }
+                
+                return 0;
+            }
+            
+            // Função para obter a fórmula de conversão
+            function getConversionFormula(valor, deUnidade, paraUnidade, resultado, categoria) {
+                const deFactor = conversionFactors[categoria][deUnidade].factor;
+                const paraFactor = conversionFactors[categoria][paraUnidade].factor;
+                
+                return `${valor} ${deUnidade} × (${deFactor} / ${paraFactor}) = ${resultado.toFixed(4)} ${paraUnidade}`;
+            }
+            
+            // Função para obter a fórmula de temperatura
+            function getTemperatureFormula(valor, deUnidade, paraUnidade, resultado) {
+                if (deUnidade === 'celsius' && paraUnidade === 'fahrenheit') {
+                    return `${valor}°C × (9/5) + 32 = ${resultado.toFixed(2)}°F`;
+                } else if (deUnidade === 'fahrenheit' && paraUnidade === 'celsius') {
+                    return `(${valor}°F - 32) × 5/9 = ${resultado.toFixed(2)}°C`;
+                } else if (deUnidade === 'celsius' && paraUnidade === 'kelvin') {
+                    return `${valor}°C + 273.15 = ${resultado.toFixed(2)}K`;
+                } else if (deUnidade === 'kelvin' && paraUnidade === 'celsius') {
+                    return `${valor}K - 273.15 = ${resultado.toFixed(2)}°C`;
+                } else if (deUnidade === 'fahrenheit' && paraUnidade === 'kelvin') {
+                    return `(${valor}°F - 32) × 5/9 + 273.15 = ${resultado.toFixed(2)}K`;
+                } else if (deUnidade === 'kelvin' && paraUnidade === 'fahrenheit') {
+                    return `(${valor}K - 273.15) × 9/5 + 32 = ${resultado.toFixed(2)}°F`;
+                }
+                
+                return `Conversão direta: ${valor}${deUnidade} = ${resultado.toFixed(2)}${paraUnidade}`;
+            }
+            
+            // Função para inverter unidades
+            function inverterUnidades() {
+                const activeCategory = document.querySelector('.category-tab.active').getAttribute('data-category');
+                const deSelect = document.getElementById(`${activeCategory}-de`);
+                const paraSelect = document.getElementById(`${activeCategory}-para`);
+                
+                const temp = deSelect.value;
+                deSelect.value = paraSelect.value;
+                paraSelect.value = temp;
+                
+                // Se houver um valor, converter automaticamente
+                const valorInput = document.getElementById(`${activeCategory}-valor`);
+                if (valorInput.value && !isNaN(parseFloat(valorInput.value))) {
+                    converter();
+                }
+            }
+            
+            // Função para limpar campos
+            function limparCampos() {
+                const activeCategory = document.querySelector('.category-tab.active').getAttribute('data-category');
+                const valorInput = document.getElementById(`${activeCategory}-valor`);
+                
+                valorInput.value = '';
+                
+                valorOriginal.textContent = '0';
+                valorConvertido.textContent = '0';
+                valorDe.textContent = '0';
+                valorPara.textContent = '0';
+                unidadeDe.textContent = 'Unidade';
+                unidadePara.textContent = 'Unidade';
+                formulaDisplay.textContent = 'Fórmula será exibida aqui';
+                
+                resultadoDestaque.textContent = 'Preencha os campos para converter';
+                resultadoDestaque.style.backgroundColor = 'var(--primary)';
+            }
+            
+            // Função para adicionar ao histórico
+            function addToHistory(valor, deUnidade, resultado, paraUnidade, categoria) {
+                const historyEntry = {
+                    valor: valor,
+                    deUnidade: deUnidade,
+                    resultado: resultado,
+                    paraUnidade: paraUnidade,
+                    categoria: categoria,
+                    timestamp: new Date().toLocaleTimeString()
+                };
+                
+                conversionHistory.unshift(historyEntry);
+                
+                // Manter apenas os 10 últimos
+                if (conversionHistory.length > 10) {
+                    conversionHistory.pop();
+                }
+                
+                updateHistoryList();
+            }
+            
+            // Função para atualizar a lista de histórico
+            function updateHistoryList() {
+                historyList.innerHTML = '';
+                
+                conversionHistory.forEach(entry => {
+                    const historyItem = document.createElement('div');
+                    historyItem.className = 'history-item';
+                    
+                    historyItem.innerHTML = `
+                        <div>
+                            <strong>${entry.valor} ${unitNames[entry.deUnidade]}</strong>
+                            <span> → </span>
+                            <strong>${entry.resultado.toFixed(4)} ${unitNames[entry.paraUnidade]}</strong>
+                        </div>
+                        <div>${entry.timestamp}</div>
+                    `;
+                    
+                    historyList.appendChild(historyItem);
+                });
+            }
+            
+            // Função para atualizar conversões rápidas
+            function updateQuickConversions(categoria, unidadeAtual = null) {
+                quickConversions.innerHTML = '';
+                
+                let quickConversionsList = [];
+                
+                if (categoria === 'comprimento') {
+                    quickConversionsList = [
+                        { de: 'pes', para: 'metros', valor: 1 },
+                        { de: 'polegadas', para: 'centimetros', valor: 1 },
+                        { de: 'milhas', para: 'quilometros', valor: 1 },
+                        { de: 'jardas', para: 'metros', valor: 1 }
+                    ];
+                } else if (categoria === 'peso') {
+                    quickConversionsList = [
+                        { de: 'libras', para: 'quilogramas', valor: 1 },
+                        { de: 'oncas', para: 'gramas', valor: 1 },
+                        { de: 'libras', para: 'gramas', valor: 1 },
+                        { de: 'quilogramas', para: 'libras', valor: 1 }
+                    ];
+                } else if (categoria === 'volume') {
+                    quickConversionsList = [
+                        { de: 'galoes', para: 'litros', valor: 1 },
+                        { de: 'oncas_fluidas', para: 'mililitros', valor: 1 },
+                        { de: 'pints', para: 'litros', valor: 1 },
+                        { de: 'quarts', para: 'litros', valor: 1 }
+                    ];
+                } else if (categoria === 'temperatura') {
+                    quickConversionsList = [
+                        { de: 'fahrenheit', para: 'celsius', valor: 32 },
+                        { de: 'celsius', para: 'fahrenheit', valor: 0 },
+                        { de: 'celsius', para: 'kelvin', valor: 0 },
+                        { de: 'fahrenheit', para: 'kelvin', valor: 32 }
+                    ];
+                }
+                
+                quickConversionsList.forEach(conv => {
+                    const quickItem = document.createElement('div');
+                    quickItem.className = 'quick-item';
+                    
+                    let resultado;
+                    if (categoria === 'temperatura') {
+                        resultado = converterTemperatura(conv.valor, conv.de, conv.para);
+                    } else {
+                        resultado = converterUnidade(conv.valor, conv.de, conv.para, categoria);
+                    }
+                    
+                    quickItem.innerHTML = `
+                        <div class="quick-value">${conv.valor} ${unitNames[conv.de]}</div>
+                        <div>=</div>
+                        <div class="quick-value">${resultado.toFixed(2)} ${unitNames[conv.para]}</div>
+                        <div class="quick-label">Conversão Rápida</div>
+                    `;
+                    
+                    quickItem.addEventListener('click', function() {
+                        const valorInput = document.getElementById(`${categoria}-valor`);
+                        const deSelect = document.getElementById(`${categoria}-de`);
+                        const paraSelect = document.getElementById(`${categoria}-para`);
+                        
+                        valorInput.value = conv.valor;
+                        deSelect.value = conv.de;
+                        paraSelect.value = conv.para;
+                        
+                        converter();
+                    });
+                    
+                    quickConversions.appendChild(quickItem);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
